@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!--
+  pattern.html — the control-panels skill's working example: collapsible, tinted sections with tooltips,
+  and a "How … works" panel that follows a segmented control's choice. Open it directly in a browser.
+  Copy the CSS block, the HTML shape and the set-up functions (sections, explanations, settings) into a page.
+  Open source under the MIT License. Copyright (c) 2026 Dan Sternof Beyer.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control panel pattern</title>
+<style>
+  :root { --panel: rgba(14, 18, 30, 0.92); --panel-border: rgba(140, 160, 210, 0.25); --text: #e6e9f2;
+    --muted: #9aa3b8; --accent: #8ab4ff; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }   /* so display rules (label { display: block }) can't override it */
+  body { margin: 0; background: #05070d; color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+  #controls { width: 300px; margin: 12px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 10px; }
+  h1 { font-size: 16px; margin: 0 0 6px; }
+  label { display: block; margin: 6px 0; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .segmented button, button.small { background: #1b2236; color: var(--text); border: 1px solid var(--panel-border);
+    border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .segmented button.active { background: #2f4a80; border-color: var(--accent); }
+  input[type=range] { width: 100%; }
+  .note { color: var(--muted); font-size: 12px; }
+  /* ----- Control sections (collapsible, tinted, with tooltips; see the control-panels skill) ----- */
+  details.section { --hue: 220; margin: 8px 0; padding: 2px 8px 6px; border-radius: 8px;
+    background: hsla(var(--hue), 60%, 60%, 0.07); border: 1px solid hsla(var(--hue), 55%, 65%, 0.22); }
+  details.subsection { margin: 6px 0; padding: 1px 7px 5px; border-radius: 6px; background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(140, 160, 210, 0.14); }
+  details.section > summary, details.subsection > summary { position: relative; list-style: none; display: flex;
+    align-items: center; gap: 6px; padding: 5px 0; color: var(--muted); font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.06em; font-weight: 600; }
+  details.subsection > summary { font-size: 11px; font-weight: 500; }
+  details.section > summary::-webkit-details-marker, details.subsection > summary::-webkit-details-marker { display: none; }
+  details.section > summary::before, details.subsection > summary::before { content: "▸"; color: hsl(var(--hue, 220), 60%, 72%);
+    transition: transform 0.15s; display: inline-block; }
+  details.section[open] > summary::before, details.subsection[open] > summary::before { transform: rotate(90deg); }
+  details.section > summary:hover, details.subsection > summary:hover { color: var(--text); }
+  .summary-title { flex: 1; }
+  .tip { flex: none; width: 17px; height: 17px; border-radius: 50%; border: 1px solid var(--panel-border);
+    font-size: 11px; line-height: 15px; text-align: center; color: var(--muted); cursor: help; text-transform: none; }
+  .tip:hover, .tip:focus { color: var(--text); border-color: var(--accent); outline: none; }
+  .tip:hover::after, .tip:focus::after { content: attr(data-tip); position: absolute; left: 0; right: 0; top: 100%;
+    z-index: 4; padding: 6px 8px; border-radius: 6px; background: #0b1020; border: 1px solid var(--accent);
+    color: var(--text); font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: normal; text-align: left;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+  details.explain { margin: 6px 0 4px; padding: 0 8px; border-radius: 6px; background: rgba(138, 180, 255, 0.06);
+    border: 1px solid rgba(138, 180, 255, 0.18); font-size: 12px; }
+  details.explain > summary { padding: 4px 0; color: var(--accent); font-size: 12px; }
+  details.explain > div { padding: 0 0 6px; color: var(--text); line-height: 1.45; }
+  details.explain p { margin: 4px 0; }
+  .section-tools { margin: 4px 0 2px; }
+
+  @media (max-width: 760px) { #controls { width: auto; } }
+</style>
+</head>
+<body>
+<section id="controls">
+  <h1>Example panel</h1>
+  <div class="row section-tools">
+    <button class="small" id="sections-expand">Expand all</button>
+    <button class="small" id="sections-collapse">Collapse all</button>
+  </div>
+
+  <details class="section" id="section-data" style="--hue: 210" open>
+    <summary data-tip="Choose which data are shown.">Data</summary>
+    <div class="segmented row" id="method">
+      <button data-method="fast" class="active">Fast</button>
+      <button data-method="exact">Exact</button>
+    </div>
+    <label>Amount <input type="range" min="0" max="10" value="5"></label>
+  </details>
+
+  <details class="section" id="section-tools" style="--hue: 265" open>
+    <summary data-tip="Analysis tools for one selected object.">Tools</summary>
+    <details class="subsection" id="sub-advanced">
+      <summary data-tip="Rarely needed settings.">Advanced</summary>
+      <label><input type="checkbox"> An advanced option</label>
+    </details>
+  </details>
+
+  <details class="section" id="section-display" style="--hue: 320">
+    <summary data-tip="Colours, units and camera views.">Display</summary>
+    <p class="note">Display controls go here.</p>
+  </details>
+
+  <details class="section" id="section-settings" style="--hue: 100">
+    <summary data-tip="Save the whole page state to a small text file, or load one.">Settings</summary>
+    <div class="row">
+      <button class="small" id="settings-export">Export settings (.txt)</button>
+      <button class="small" id="settings-load">Load settings…</button>
+      <input type="file" id="settings-file" accept=".txt,.json,text/plain,application/json" hidden>
+    </div>
+    <p class="note" id="settings-note">Saves every control and which sections are open (and, on 3D pages, the camera) to a
+      small text file. Load it back here, or drop it into a chat to have it made the page's starting state.</p>
+  </details>
+</section>
+
+<script>
+// ===== Control sections: tooltips, "How it works" panels, expand/collapse (see the control-panels skill) =====
+
+/**
+ * Gives every section title in the panel a "?" that shows its data-tip on hover, keyboard focus or tap, and
+ * wires the Expand all / Collapse all buttons. Clicking the "?" must not open or close the section.
+ */
+function setUpControlSections(panel) {
+  for (const summary of panel.querySelectorAll("details.section > summary[data-tip], details.subsection > summary[data-tip]")) {
+    const title = document.createElement("span");
+    title.className = "summary-title";
+    title.append(...summary.childNodes);
+    const tip = document.createElement("span");
+    tip.className = "tip";
+    tip.tabIndex = 0;
+    tip.textContent = "?";
+    tip.dataset.tip = summary.dataset.tip;
+    tip.setAttribute("role", "note");
+    tip.setAttribute("aria-label", summary.dataset.tip);
+    tip.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); tip.focus(); });
+    summary.append(title, tip);
+  }
+  const sections = () => panel.querySelectorAll("details.section, details.subsection");
+  document.getElementById("sections-expand").addEventListener("click", () => sections().forEach((section) => { section.open = true; }));
+  document.getElementById("sections-collapse").addEventListener("click", () => sections().forEach((section) => { section.open = false; }));
+}
+
+/**
+ * Below each segmented button group listed in explanations, adds a collapsed "How <choice> works" panel whose
+ * text follows the selected button. explanations: { groupId: { optionValue: "HTML text", … }, … }.
+ */
+function setUpExplanations(explanations) {
+  for (const [groupId, texts] of Object.entries(explanations)) {
+    const group = document.getElementById(groupId);
+    if (!group) continue;
+    const panel = document.createElement("details");
+    panel.className = "explain";
+    const summary = document.createElement("summary");
+    const body = document.createElement("div");
+    panel.append(summary, body);
+    group.after(panel);
+    const show = () => {
+      const active = group.querySelector("button.active");
+      const attribute = active && [...active.attributes].find((item) => item.name.startsWith("data-"));
+      const text = attribute && texts[attribute.value];
+      panel.hidden = !text;
+      if (!text) return;
+      summary.textContent = `How “${active.textContent.trim()}” works`;
+      body.innerHTML = text;
+    };
+    // Runs after the group's own click handler has moved the "active" class.
+    group.addEventListener("click", () => setTimeout(show));
+    show();
+  }
+}
+
+// ===== Settings: export, load, and the page's starting state (see the control-panels skill) =====
+
+const SETTINGS_VERSION = 1;
+// To change how the page opens, paste an exported settings file's contents here (null = built-in defaults).
+const INITIAL_SETTINGS = null;
+// Controls that are not settings.
+const SETTINGS_EXCLUDED_IDS = new Set(["settings-file", "panel-toggle"]);
+// Controls that limit or reset others, applied before the rest (e.g. a radius that caps the mass).
+const SETTINGS_APPLY_FIRST = [];
+
+/** Everything needed to recreate the current view: every control, every section's open state, plus extras. */
+function collectSettings(extras = {}) {
+  const segmented = {}, checkboxes = {}, ranges = {}, selects = {};
+  for (const group of document.querySelectorAll("#controls .segmented[id]")) {
+    const active = group.querySelector("button.active");
+    const attribute = active && [...active.attributes].find((item) => item.name.startsWith("data-"));
+    if (attribute) segmented[group.id] = { attribute: attribute.name, value: attribute.value };
+  }
+  for (const input of document.querySelectorAll("#controls input[id]")) {
+    if (SETTINGS_EXCLUDED_IDS.has(input.id)) continue;
+    if (input.type === "checkbox") checkboxes[input.id] = input.checked;
+    if (input.type === "range") ranges[input.id] = Number(input.value);
+  }
+  for (const select of document.querySelectorAll("#controls select[id]")) selects[select.id] = select.value;
+  // Every named section's open/closed state (explanation panels have no id and aren't saved).
+  const panels = Object.fromEntries([...document.querySelectorAll("#controls details[id]")].map((panel) => [panel.id, panel.open]));
+  return {
+    page: location.pathname.split("/").pop() || "index.html",
+    version: SETTINGS_VERSION,
+    saved: new Date().toISOString(),
+    settings: { segmented, checkboxes, ranges, selects, panels, ...extras },
+  };
+}
+
+function exportSettings(extras) {
+  const text = JSON.stringify(collectSettings(extras), null, 2) + "\n";
+  const pageName = (location.pathname.split("/").pop() || "index.html").replace(/\.html?$/, "");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+  link.download = `${pageName}-settings-${new Date().toISOString().slice(0, 10)}.txt`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  document.getElementById("settings-note").textContent = `Saved ${link.download}. Load it back here, or drop it into a chat to make it the starting state.`;
+}
+
+/** Sets controls the way a user would (clicking buttons, moving sliders), so every handler runs as usual. */
+function applyControls(saved) {
+  for (const [id, choice] of Object.entries(saved.segmented || {})) {
+    const group = document.getElementById(id);
+    const button = group && group.querySelector(`button[${choice.attribute}="${CSS.escape(choice.value)}"]`);
+    if (button && !button.classList.contains("active")) button.click();
+  }
+  const rangeEntries = Object.entries(saved.ranges || {}).sort(([first], [second]) =>
+    Number(!SETTINGS_APPLY_FIRST.includes(first)) - Number(!SETTINGS_APPLY_FIRST.includes(second)));
+  for (const [id, value] of rangeEntries) {
+    const input = document.getElementById(id);
+    if (!input || Number(input.value) === value) continue;
+    input.value = value;
+    input.dispatchEvent(new Event("input"));
+    input.dispatchEvent(new Event("change"));
+  }
+  for (const [id, checked] of Object.entries(saved.checkboxes || {})) {
+    const input = document.getElementById(id);
+    if (input && input.checked !== checked) input.click();
+  }
+  for (const [id, value] of Object.entries(saved.selects || {})) {
+    const select = document.getElementById(id);
+    if (select && select.value !== value) { select.value = value; select.dispatchEvent(new Event("change")); }
+  }
+  for (const [id, open] of Object.entries(saved.panels || {})) {
+    const panel = document.getElementById(id);
+    if (panel) panel.open = open;
+  }
+}
+
+/** Applies a settings file: the controls, then the page's extras (camera, selection) through applyExtras. */
+function applySettings(file, applyExtras = () => {}) {
+  const saved = file.settings || file;
+  applyControls(saved);
+  applyExtras(saved);
+}
+
+function loadSettingsFile(fileObject, applyExtras) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const text = String(reader.result);
+      // Tolerate anything around the JSON (a note added by hand, for example).
+      const parsed = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+      applySettings(parsed, applyExtras);
+      document.getElementById("settings-note").textContent = `Loaded ${fileObject.name}${parsed.saved ? ` (saved ${parsed.saved.slice(0, 16).replace("T", " ")})` : ""}.`;
+    } catch (error) {
+      document.getElementById("settings-note").textContent = `Couldn't read ${fileObject.name}: ${error.message}`;
+    }
+  };
+  reader.readAsText(fileObject);
+}
+
+/**
+ * Wires the Settings section's buttons. collectExtras() returns page state that isn't a control (for 3D pages,
+ * the camera); applyExtras(saved) restores it. Applies INITIAL_SETTINGS, if any, as the starting state.
+ */
+function setUpSettingsSection(collectExtras = () => ({}), applyExtras = () => {}) {
+  const fileInput = document.getElementById("settings-file");
+  document.getElementById("settings-export").addEventListener("click", () => exportSettings(collectExtras()));
+  document.getElementById("settings-load").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files[0]) loadSettingsFile(fileInput.files[0], applyExtras);
+    fileInput.value = "";
+  });
+  if (INITIAL_SETTINGS) applySettings(INITIAL_SETTINGS, applyExtras);
+}
+
+// ===== Example wiring =====
+
+const CONTROL_EXPLANATIONS = {
+  method: {
+    fast: "<p>Approximates the result on a coarse grid. Quick, but edges are blocky.</p>",
+    exact: "<p>Computes every boundary in closed form. Slower, with exact edges.</p>",
+  },
+};
+
+// A segmented control: clicking a button makes it the active one.
+for (const group of document.querySelectorAll(".segmented")) {
+  group.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button) group.querySelectorAll("button").forEach((other) => other.classList.toggle("active", other === button));
+  });
+}
+setUpControlSections(document.getElementById("controls"));
+setUpExplanations(CONTROL_EXPLANATIONS);
+// A 3D page passes its camera here: () => ({ camera: {...} }) and (saved) => { if (saved.camera) … }.
+setUpSettingsSection();
+</script>
+</body>
+</html>

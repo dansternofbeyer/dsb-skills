@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+  PROJECT NAME — one-line description of what this page shows or does.
+  Open this file directly in a browser (double-click). No build step or server needed.
+  Open source under the MIT License (see LICENSE).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Name</title>
+  <style>
+    /* ===== Colours and base layout ===== */
+    :root {
+      --background: #f7f7f5;
+      --text: #1d1d1f;
+      --muted: #6b6b70;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --background: #151517; --text: #ececef; --muted: #9a9aa2; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1; padding: 16px; max-width: 1100px; width: 100%; margin: 0 auto; }
+    footer { padding: 16px; font-size: 13px; color: var(--muted); text-align: center; }
+    footer a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Project Name</h1>
+    <p id="status">Hello.</p>
+  </main>
+
+  <footer>
+    Open source under the <a href="LICENSE">MIT License</a>.
+  </footer>
+
+  <script>
+    // ===== Start-up =====
+    // Everything the page needs to do when it first opens.
+    function startPage() {
+      document.getElementById("status").textContent = "Ready.";
+    }
+
+    startPage();
+  </script>
+</body>
+</html>

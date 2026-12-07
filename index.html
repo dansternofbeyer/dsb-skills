@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!--
+  DSB's SKILLS — catalogue page for Dan Sternof Beyer's collection of Claude Code skills.
+  Lists every skill with what it's for and where it came from, with a search box.
+  Open it directly in a browser (double-click) or on GitHub Pages. No build step.
+  Open source under the MIT License (see LICENSE).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DSB's SKILLS</title>
+  <style>
+    /* ===== Colours ===== */
+    :root {
+      --background: #f6f5f1;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --muted: #67666c;
+      --border: #e2e0da;
+      --accent: #b4532a;
+      --tag-ours: #e8f0e6;
+      --tag-ours-text: #2f5a2a;
+      --tag-vendored: #ebeaf3;
+      --tag-vendored-text: #44406b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #141416;
+        --card: #1d1d20;
+        --text: #ececef;
+        --muted: #9b9aa2;
+        --border: #2e2e33;
+        --accent: #e08a5c;
+        --tag-ours: #1f2f1d;
+        --tag-ours-text: #a9d3a1;
+        --tag-vendored: #25233a;
+        --tag-vendored-text: #bdb8ea;
+      }
+    }
+
+    /* ===== Layout ===== */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--background);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 40px 16px 24px; }
+    h1 { font-size: 2.4rem; margin: 0 0 4px; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); margin: 0 0 28px; max-width: 640px; }
+    a { color: var(--accent); }
+    code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+
+    #search {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    /* ===== Skill cards ===== */
+    #skill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .skill-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skill-card h2 { font-size: 1.05rem; margin: 0; }
+    .skill-card h2 a { color: var(--text); text-decoration: none; }
+    .skill-card h2 a:hover { color: var(--accent); }
+    .skill-card p { margin: 0; font-size: 0.93rem; }
+    .skill-origin { color: var(--muted); font-size: 0.82rem; margin-top: auto; }
+    .tag {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--tag-ours);
+      color: var(--tag-ours-text);
+    }
+    .tag.vendored { background: var(--tag-vendored); color: var(--tag-vendored-text); }
+    #no-results { color: var(--muted); display: none; }
+
+    /* ===== How to use ===== */
+    section.how { margin-top: 36px; }
+    section.how h2 { font-size: 1.2rem; }
+    pre {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 24px 16px 40px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>DSB's SKILLS</h1>
+    <p class="lead">
+      Methods worked out across projects, written up as Claude Code skills so every new project starts with them.
+    </p>
+
+    <input id="search" type="search" placeholder="Search skills…" aria-label="Search skills">
+    <div id="skill-grid"></div>
+    <p id="no-results">No skills match that search.</p>
+
+    <section class="how">
+      <h2>Install</h2>
+      <p>Clone into your personal skills folder so Claude Code loads them in every project:</p>
+      <pre><code>git clone https://github.com/dansternofbeyer/dsb-skills.git ~/.claude/skills</code></pre>
+      <p>Update with <code>git -C ~/.claude/skills pull --ff-only</code>. To add a method, tell Claude
+        “add this to DSB's SKILLS” (see <a href="add-to-dsb-skills/SKILL.md">add-to-dsb-skills</a>).</p>
+    </section>
+  </main>
+
+  <footer>
+    Open source under the <a href="LICENSE">MIT License</a>.
+    Third-party skills keep their own license (<a href="README.md#third-party-skills">details</a>).
+  </footer>
+
+  <script>
+    // ===== The skill list =====
+    // Keep this in step with the table in README.md.
+    const SKILLS = [
+      { name: "new-project", vendored: false, origin: "Claude Work shared rules",
+        summary: "Start a project the house way: standalone index.html, readable code, MIT license on the page, README / AGENTS / LICENSE, git, ask before every push." },
+      { name: "add-to-dsb-skills", vendored: false, origin: "This repo",
+        summary: "Add a new method to this collection, improve an existing one, or pull the latest." },
+      { name: "control-panels", vendored: false, origin: "Diagonal 3D Chess, Halbach Arrays",
+        summary: "Organise a busy control panel: collapsible tinted sections, tooltips, “How … works” panels, save/load settings, phone layout." },
+      { name: "standalone-pages", vendored: false, origin: "Diagonal 3D Chess, Recognition",
+        summary: "Pages that open by double-clicking can still load models, CAD and data, packed into generated script files." },
+      { name: "browser-testing", vendored: false, origin: "Diagonal 3D Chess, User 3D",
+        summary: "Check pages really work: serving, hidden-tab freezes, headless Chrome, phone width, camera pages without a webcam." },
+      { name: "citing-sources", vendored: false, origin: "Halbach Arrays, Spacetime Visualizations",
+        summary: "Credit every paper, dataset, model and library on the page and in the README; never cite from memory." },
+      { name: "verified-science", vendored: false, origin: "Spacetime Visualizations",
+        summary: "Keep physics and math honest: sourced formulas, a pure science core, self-tests against independent values, labelled exaggerations." },
+      { name: "citation-verification", vendored: true, origin: "KalarisLabs (MIT)",
+        summary: "Check that every reference exists and matches its metadata, using Crossref, OpenAlex and arXiv." },
+      { name: "astropy", vendored: true, origin: "KalarisLabs (MIT)",
+        summary: "Using the Astropy library: units, coordinates, cosmology, FITS, time." },
+      { name: "uncertainty-and-units", vendored: true, origin: "KalarisLabs (MIT)",
+        summary: "Units, error propagation and “is this number physically reasonable?” checks." },
+    ];
+
+    // ===== Drawing the cards =====
+    function createSkillCard(skill) {
+      const card = document.createElement("article");
+      card.className = "skill-card";
+      card.dataset.searchText = (skill.name + " " + skill.summary + " " + skill.origin).toLowerCase();
+
+      const tag = document.createElement("span");
+      tag.className = skill.vendored ? "tag vendored" : "tag";
+      tag.textContent = skill.vendored ? "third-party" : "ours";
+
+      const heading = document.createElement("h2");
+      const link = document.createElement("a");
+      link.href = skill.name + "/SKILL.md";
+      link.textContent = skill.name;
+      heading.appendChild(link);
+
+      const summary = document.createElement("p");
+      summary.textContent = skill.summary;
+
+      const origin = document.createElement("p");
+      origin.className = "skill-origin";
+      origin.textContent = "From: " + skill.origin;
+
+      card.append(tag, heading, summary, origin);
+      return card;
+    }
+
+    function drawSkillGrid() {
+      const grid = document.getElementById("skill-grid");
+      SKILLS.forEach((skill) => grid.appendChild(createSkillCard(skill)));
+    }
+
+    // ===== Search =====
+    // Hides cards whose name, summary or origin doesn't contain every typed word.
+    function filterSkills(query) {
+      const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+      let visibleCount = 0;
+      document.querySelectorAll(".skill-card").forEach((card) => {
+        const matches = words.every((word) => card.dataset.searchText.includes(word));
+        card.hidden = !matches;
+        if (matches) visibleCount++;
+      });
+      document.getElementById("no-results").style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    // ===== Start-up =====
+    drawSkillGrid();
+    document.getElementById("search").addEventListener("input", (event) => filterSkills(event.target.value));
+  </script>
+</body>
+</html>
